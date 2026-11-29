@@ -12,6 +12,7 @@
  *   POST ?action=remove  JSON {journey, id}
  *   POST ?action=status  JSON {journey}
  *   POST ?action=submit  JSON {journey}
+ *   POST ?action=file    JSON {journey, id}  → the document's bytes (key only; for the owner's email)
  *   POST ?action=limits  this server's PHP upload limits (for set-up checks)
  */
 
@@ -193,6 +194,23 @@ try {
 
         case 'status':
             out(200, docs_state($pdo, $journey));
+
+        case 'file': {
+            // One stored document's bytes, for the owner's application email.
+            // Shared key only (the browser's upload ticket never reaches here).
+            if (!$byKey) out(401, ['ok' => false, 'error' => 'Unauthorized']);
+            $st = $pdo->prepare('SELECT * FROM saathi_documents WHERE id = ? AND journey_id = ?');
+            $st->execute([(int) ($in['id'] ?? 0), $journey]);
+            $doc = $st->fetch();
+            $path = $doc ? saathi_doc_path($journey, $doc['stored_name']) : '';
+            if (!$doc || !is_file($path)) out(404, ['ok' => false, 'error' => 'not_found']);
+            $pdo->prepare('INSERT INTO saathi_document_access (document_id, journey_id, doc_type, viewer, action, ip) VALUES (?, ?, ?, ?, ?, ?)')
+                ->execute([$doc['id'], $journey, $doc['doc_type'], 'Solar Saathi (owner email)', 'emailed', $_SERVER['REMOTE_ADDR'] ?? '']);
+            header('Content-Type: ' . $doc['mime']);
+            header('Content-Length: ' . filesize($path));
+            readfile($path);
+            exit;
+        }
 
         case 'submit': {
             $app = app_row($pdo, $journey);
