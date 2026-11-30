@@ -107,7 +107,7 @@
           },
           'image': SITE + '/image/service-residential.webp',
           'description': 'Rooftop solar for homes, businesses and housing societies across India — transparent savings, government subsidy support and a 25-year performance warranty.',
-          'email': 'info@clansmachina.in',
+          'email': 'info@clansmachina.com',
           'telephone': '+91-80930-01383',
           'address': {
             '@type': 'PostalAddress',
@@ -158,7 +158,7 @@
           'image': SITE + '/image/service-residential.webp',
           'logo': SITE + '/image/clans_logo.webp',
           'telephone': '+91-80930-01383',
-          'email': 'info@clansmachina.in',
+          'email': 'info@clansmachina.com',
           'priceRange': '₹₹',
           'parentOrganization': { '@id': SITE + '/#organization' },
           'address': {

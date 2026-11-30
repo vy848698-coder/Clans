@@ -642,7 +642,7 @@ usps.map(function (u) { return '<li>' + checkSvg + '<span>' + u + '</span></li>'
 '<div class="cm-cta-lead">Book a <b>FREE site survey</b> and talk to a Clans Machina solar expert — no obligation.</div>' +
 '<div class="cm-cta-row">' +
   ctaItem(icoPhone, 'Call / WhatsApp', '+91 80930 01383') +
-  ctaItem(icoMail, 'Email', 'info@clansmachina.in') +
+  ctaItem(icoMail, 'Email', 'info@clansmachina.com') +
   ctaItem(icoGlobe, 'Website', 'www.clansmachina.com') +
 '</div>' +
 '</div></div>' +
