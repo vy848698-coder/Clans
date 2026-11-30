@@ -37,7 +37,10 @@ $source  = clean($input['source']  ?? '');
 // Email is optional on the homepage contact form (source 'homepage') and was
 // never collected by the old homepage popup (source 'popup'). If one is typed,
 // it must still be valid; without one, no auto-reply is sent.
-$emailOptional = in_array($source, ['popup', 'homepage'], true);
+// The Home Solar page form (source 'home-solar') only requires name + phone;
+// email, city and bill are all optional there.
+$nameAndPhoneOnly = $source === 'home-solar';
+$emailOptional    = $nameAndPhoneOnly || in_array($source, ['popup', 'homepage'], true);
 
 // Server-side validation
 $errors = [];
@@ -47,8 +50,10 @@ if (!preg_match('/^[0-9]{10}$/', preg_replace('/\D/', '', $phone)))
 if ($email !== '' || !$emailOptional) {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL))    $errors[] = 'Valid email is required.';
 }
-if ($city === '')                                      $errors[] = 'City is required.';
-if ($bill === '')                                      $errors[] = 'Monthly bill is required.';
+if (!$nameAndPhoneOnly) {
+    if ($city === '')                                  $errors[] = 'City is required.';
+    if ($bill === '')                                  $errors[] = 'Monthly bill is required.';
+}
 
 if ($errors) {
     http_response_code(422);

@@ -445,22 +445,22 @@
         <p class="hs-form-sub">Get a genuine, no-obligation quote &amp; savings estimate. No pressure, book only if you are satisfied.</p>
         <form class="hs-form" id="contactForm" novalidate>
           <div class="form-group">
-            <label for="cName">Full Name</label>
+            <label for="cName">Full Name *</label>
             <input type="text" id="cName" placeholder="Your full name" required />
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="cPhone">Phone Number</label>
+              <label for="cPhone">Phone Number *</label>
               <input type="tel" id="cPhone" placeholder="10-digit mobile number" required />
             </div>
             <div class="form-group">
-              <label for="cCity">City</label>
-              <input type="text" id="cCity" placeholder="Your city" required />
+              <label for="cCity">City (Optional)</label>
+              <input type="text" id="cCity" placeholder="Your city" />
             </div>
           </div>
           <div class="form-group">
-            <label for="cEmail">Email Address</label>
-            <input type="email" id="cEmail" placeholder="your@email.com" required />
+            <label for="cEmail">Email Address (Optional)</label>
+            <input type="email" id="cEmail" placeholder="your@email.com" />
           </div>
           <div class="form-group">
             <label for="cService">Service Type</label>
@@ -471,8 +471,8 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="cBill">Avg. Monthly Electricity Bill *</label>
-            <select id="cBill" required>
+            <label for="cBill">Avg. Monthly Electricity Bill (Optional)</label>
+            <select id="cBill">
               <option value="">Select your monthly bill range</option>
               <option>Below &#8377;1,000</option>
               <option>&#8377;1,000 &#8211; &#8377;2,500</option>
@@ -829,10 +829,9 @@
         var city = document.getElementById('cCity').value.trim();
         var bill = billSelect.value;
 
-        if (!name || !phone || !email || !city) { showError('Please fill in all required fields.'); return; }
+        if (!name || !phone) { showError('Please enter your name and phone number.'); return; }
         if (!/^\d{10}$/.test(phone.replace(/\D/g, '').slice(-10))) { showError('Please enter a valid 10-digit mobile number.'); return; }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError('Please enter a valid email address.'); return; }
-        if (!bill) { showError('Please select your average monthly electricity bill.'); return; }
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError('Please enter a valid email address.'); return; }
 
         var original = submitBtn.innerHTML;
         submitBtn.disabled = true;
@@ -841,7 +840,8 @@
         var payload = {
           name: name, phone: phone, email: email, city: city,
           service: document.getElementById('cService').value,
-          bill: bill, message: document.getElementById('cMsg').value.trim()
+          bill: bill, message: document.getElementById('cMsg').value.trim(),
+          source: 'home-solar'
         };
 
         fetch('../submit-contact.php', {
