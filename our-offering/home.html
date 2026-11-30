@@ -454,8 +454,8 @@
               <input type="tel" id="cPhone" placeholder="10-digit mobile number" required />
             </div>
             <div class="form-group">
-              <label for="cCity">City (Optional)</label>
-              <input type="text" id="cCity" placeholder="Your city" />
+              <label for="cCity">City *</label>
+              <input type="text" id="cCity" placeholder="Your city" required />
             </div>
           </div>
           <div class="form-group">
@@ -827,7 +827,7 @@
         var city = document.getElementById('cCity').value.trim();
         var bill = billSelect.value;
 
-        if (!name || !phone) { showError('Please enter your name and phone number.'); return; }
+        if (!name || !phone || !city) { showError('Please enter your name, phone number and city.'); return; }
         if (!/^\d{10}$/.test(phone.replace(/\D/g, '').slice(-10))) { showError('Please enter a valid 10-digit mobile number.'); return; }
         if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError('Please enter a valid email address.'); return; }
 
