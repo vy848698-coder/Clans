@@ -590,9 +590,6 @@
               <span>No spam guarantee</span>
               <span>Quick response</span>
             </div>
-            <div class="form-success" id="crFormSuccess" style="display:none;">
-              <span>&#10003;</span> Thank you! Your application has been received — we'll be in touch soon.
-            </div>
           </form>
         </div>
       </div>
@@ -602,6 +599,7 @@
   <footer class="footer"></footer>
   <script src="js/shared-footer.js" defer></script>
   <script src="js/subpage.js" defer></script>
+  <script src="js/success-modal.js" defer></script>
 
   <!-- Careers application form handler -->
   <script>
@@ -623,12 +621,11 @@
       if (!form) return;
       var btn = document.getElementById('crSubmitBtn');
       var errBox = document.getElementById('crFormErrors');
-      var okBox = document.getElementById('crFormSuccess');
       var val = function (id) { return (document.getElementById(id).value || '').trim(); };
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        errBox.style.display = 'none'; okBox.style.display = 'none';
+        errBox.style.display = 'none';
 
         var errors = [];
         if (!val('crName')) errors.push('Name is required.');
@@ -662,6 +659,7 @@
 
         var original = btn.innerHTML;
         btn.disabled = true; btn.textContent = 'Sending...';
+        var applicant = { name: val('crName'), role: val('crRole'), email: val('crEmail') };
 
         var payload = new FormData();
         payload.append('name', val('crName'));
@@ -684,7 +682,22 @@
             catch (err) { throw new Error('Bad server response (HTTP ' + res.status + '). If you opened this page via Live Server or as a file, open it through http://localhost/ instead so PHP can run.'); }
           }); })
           .then(function (data) {
-            if (data.ok) { okBox.style.display = 'flex'; form.reset(); }
+            if (data.ok) {
+              form.reset();
+              if (window.showSuccessModal) {
+                window.showSuccessModal({
+                  title: 'Application received',
+                  name: applicant.name.split(/\s+/)[0],
+                  message: 'Your application has reached our hiring team.',
+                  rows: [['Applied for', applicant.role]],
+                  email: applicant.email,
+                  steps: ['Profile review', 'Interview call', 'Final decision'],
+                  helpText: 'Have a question?'
+                });
+              } else {
+                alert("Thank you! Your application has been received. We'll be in touch soon.");
+              }
+            }
             else { errBox.innerHTML = '<ul><li>' + (data.message || 'Submission failed.') + '</li></ul>'; errBox.style.display = 'block'; }
           })
           .catch(function (err) {

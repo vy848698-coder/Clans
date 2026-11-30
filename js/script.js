@@ -479,7 +479,6 @@
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
     const submitBtn = document.getElementById('submitBtn');
-    const formSuccess = document.getElementById('formSuccess');
     const formErrors = document.getElementById('formErrors');
     const contactFields = {
       name: document.getElementById('cName'),
@@ -505,9 +504,6 @@
       if (formErrors) {
         formErrors.style.display = 'none';
         formErrors.innerHTML = '';
-      }
-      if (formSuccess) {
-        formSuccess.style.display = 'none';
       }
     }
 
@@ -608,7 +604,19 @@
         }))
         .then(data => {
           if (data.ok) {
-            if (formSuccess) formSuccess.style.display = 'flex';
+            if (window.showSuccessModal) {
+              window.showSuccessModal({
+                title: 'Enquiry received',
+                name: payload.name.split(/\s+/)[0],
+                message: 'Your request has reached our solar team.',
+                phone: payload.phone,
+                callWithin: '2 business hours',
+                email: payload.email,
+                steps: ['Expert call', 'Free site survey', 'Custom quote']
+              });
+            } else {
+              alert('Thank you! Our solar expert will call you within 2 business hours.');
+            }
             if (window.fbq) fbq('track', 'Lead', { content_name: 'Homepage contact form' });
             contactForm.reset();
           } else if (formErrors) {

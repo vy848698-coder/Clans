@@ -700,6 +700,23 @@ usps.map(function (u) { return '<li>' + checkSvg + '<span>' + u + '</span></li>'
       }
     }
 
+    // Confirmation pop-up, opened once the download + email attempt has finished,
+    // so the email row only appears when the copy really went out.
+    function showProposalModal(lead, res) {
+      if (!window.showSuccessModal) return;
+      window.showSuccessModal({
+        title: 'Your proposal is ready',
+        name: (lead.name || '').split(/\s+/)[0],
+        message: 'Your solar proposal has been downloaded to this device.',
+        rows: [
+          ['Proposal number', lead.proposalNo],
+          ['Copy emailed to', res && res.ok && res.emailed ? lead.email : '']
+        ],
+        steps: ['Review proposal', 'Expert call', 'Free site survey'],
+        helpText: 'Questions about your proposal?'
+      });
+    }
+
     // Generate the PDF client-side: instant download + (optionally) email a copy.
     // EMI figures are read live so the PDF matches the current EMI panel.
     function generateProposal(snapshot, lead, sendEmail) {
@@ -709,7 +726,10 @@ usps.map(function (u) { return '<li>' + checkSvg + '<span>' + u + '</span></li>'
       if (typeof window.html2pdf === 'undefined') {
         // Library missing — print for the download, still email the summary.
         printFallback(markup);
-        if (sendEmail) emailProposal(lead, snapshot, '').then(setEmailStatus);
+        if (sendEmail) emailProposal(lead, snapshot, '').then(function (res) {
+          setEmailStatus(res);
+          showProposalModal(lead, res);
+        });
         return;
       }
 
@@ -748,7 +768,10 @@ usps.map(function (u) { return '<li>' + checkSvg + '<span>' + u + '</span></li>'
         .then(function (dataUrl) {
           return sendEmail ? emailProposal(lead, snapshot, dataUrl) : null;
         })
-        .then(function (res) { if (sendEmail) setEmailStatus(res); cleanup(); });
+        .then(function (res) {
+          cleanup();
+          if (sendEmail) { setEmailStatus(res); showProposalModal(lead, res); }
+        });
     }
 
     /* ---- Lead capture: gate the PDF behind Name / Mobile / Email / District ---- */

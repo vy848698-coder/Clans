@@ -368,9 +368,22 @@
       })
       .then(function (res) {
         if (!res.ok) throw new Error(res.message || 'Submission failed. Please try again.');
-        card.classList.add('is-done');
         if (window.fbq) fbq('track', 'Lead', { content_name: 'Homepage popup' });
-        setTimeout(close, 3200);
+        if (window.showSuccessModal) {
+          // Swap this form popup for the shared confirmation pop-up.
+          close();
+          window.showSuccessModal({
+            title: 'Enquiry received',
+            name: data.name.split(/\s+/)[0],
+            message: 'Your request has reached our solar team.',
+            rows: [['WhatsApp number', data.phone]],
+            callWithin: '2 business hours',
+            steps: ['Expert call', 'Free site survey', 'Custom quote']
+          });
+        } else {
+          card.classList.add('is-done');
+          setTimeout(close, 3200);
+        }
       })
       .catch(function (err) {
         msg.textContent = err && err.message ? err.message : 'Network error. Please try again.';
