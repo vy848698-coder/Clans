@@ -23,10 +23,24 @@ Options -Indexes
 </IfModule>
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 
+# Our own error pages. Without these the host serves its default error page,
+# which loads a third-party parking/redirect script (cdn.jsinit.directfwd.com)
+# that Google Ads flags as a "Compromised Site".
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+ErrorDocument 410 /404.html
+
 # Send old blog.html links to the new dynamic blog.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^blog\.html$ /ClansMachina/blog.php [R=301,L]
+    RewriteRule ^blog\.html$ /blog.php [R=301,L]
+
+    # Pages of the old site that Google still has indexed
+    RewriteRule ^clans-partner-program/?$ /partnership.html [R=301,L,NC]
+    RewriteRule ^solar-off-grid-system/?$ /solar-solutions/Offgrid.html [R=301,L,NC]
+    RewriteRule ^solar-on-grid-system/?$ /solar-solutions/Ongrid.html [R=301,L,NC]
+    RewriteRule ^solar-hybrid-system/?$ /solar-solutions/hybrid.html [R=301,L,NC]
+    RewriteRule ^(solar-system-services|autogate|machine)/?$ / [R=301,L,NC]
 </IfModule>
 
 # partials/ are includes, never meant to be opened directly
