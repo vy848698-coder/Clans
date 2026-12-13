@@ -35,6 +35,9 @@ ErrorDocument 410 /404.html
     RewriteEngine On
     RewriteRule ^blog\.html$ /blog.php [R=301,L]
 
+    # Sitemap is built by PHP so new blog posts appear in it automatically
+    RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+
     # Pages of the old site that Google still has indexed
     RewriteRule ^clans-partner-program/?$ /partnership.html [R=301,L,NC]
     RewriteRule ^solar-off-grid-system/?$ /solar-solutions/Offgrid.html [R=301,L,NC]

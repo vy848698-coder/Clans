@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /partials/
+
+Sitemap: https://www.clansmachina.com/sitemap.xml
