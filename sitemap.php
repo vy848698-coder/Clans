@@ -37,6 +37,7 @@ $pages = [
     'testimonials.html'                 => ['0.6', 'monthly'],
     'faq.html'                          => ['0.6', 'monthly'],
     'careers.html'                      => ['0.4', 'monthly'],
+    'footer.html'                       => ['0.3', 'yearly'],   // privacy policy + terms
     'blog.php'                          => ['0.7', 'weekly'],
 ];
 
